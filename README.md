@@ -1,2 +1,0 @@
-# ocmeikan
-OC名鑑

@@ -368,6 +368,9 @@
    category（分類：男性／女性／その他）が一覧上部の絞り込みボタンになります。
    プロンプトは characterPrompt（キャラ）と outfitPrompt（服）に分けて書きます。
    武器があるキャラは weaponPrompt（武器）も書くと、武器欄が追加されます。
+   武器が複数あるキャラは weapon2Prompt・weapon3Prompt も書くと
+   「武器1」「武器2」「武器3」になります
+   （まとめてコピーはキャラ＋服＋武器1で、武器2・武器3は含まれません）。
    武器の見出しの横に注記を付けたいときは weaponPromptNote に書きます（コピーには含まれません）。
    story は空行で段落を分けられます。
    空欄（""）の項目は表示されません。negative も空欄なら表示されません。
@@ -552,6 +555,12 @@ black boots, black leather boots, `,
 
 holding weapon upright, full body, standing, `,
     weaponPromptNote: "※他の武器に変更可。",
+    weapon2Prompt: `holding oversized ornate fantasy war hammer, huge decorative hammer, massive hammer head, elaborate metallic ornaments, engraved metal details, dark bronze and silver color scheme, intricate filigree, chinese cloud pattern engravings, spiked hammer head, long ornate handle, fantasy weapon design,
+
+holding weapon upright, full body, standing,`,
+    weapon3Prompt: `wearing ornate fantasy brass knuckles, large decorative knuckle duster, elaborate metallic ornaments, engraved metal details, silver and dark blue color scheme, intricate filigree, blue gemstone inlays, chinese cloud pattern engravings, fantasy weapon design, clenched fist, fighting pose,
+
+full body, standing,`,
     negative: ""
   }
 ];
@@ -585,7 +594,7 @@ function visibleCharacters(){
   const q = $("#search").value.trim().toLowerCase();
   let list = CHARACTERS.filter(c => {
     const categoryOk = activeCategory === "すべて" || c.category === activeCategory;
-    const hay = [c.name, c.reading, c.category, c.catch, c.characterPrompt, c.outfitPrompt, c.weaponPrompt, c.negative, ...(c.tags || [])
+    const hay = [c.name, c.reading, c.category, c.catch, c.characterPrompt, c.outfitPrompt, c.weaponPrompt, c.weapon2Prompt, c.weapon3Prompt, c.negative, ...(c.tags || [])
     ].filter(Boolean).join(" ").toLowerCase();
     return categoryOk && (!q || hay.includes(q));
   });
@@ -681,12 +690,14 @@ function openDetail(id){
 
     <div class="d-sec dark">
       <div class="d-head"><h4>プロンプト</h4></div>
-      <p class="lead">${c.weaponPrompt ? "「キャラ」「服」「武器」に分けてコピーできます。" : "「キャラ」と「服」に分けてコピーできます。"}</p>
+      <p class="lead">${c.weapon3Prompt ? "「キャラ」「服」「武器1」「武器2」「武器3」に分けてコピーできます。" : c.weapon2Prompt ? "「キャラ」「服」「武器1」「武器2」に分けてコピーできます。" : c.weaponPrompt ? "「キャラ」「服」「武器」に分けてコピーできます。" : "「キャラ」と「服」に分けてコピーできます。"}</p>
       ${c.characterPrompt ? promptBox("キャラ", c.characterPrompt, "character") : ""}
       ${c.outfitPrompt ? promptBox("服", c.outfitPrompt, "outfit") : ""}
-      ${c.weaponPrompt ? promptBox("武器", c.weaponPrompt, "weapon", c.weaponPromptNote) : ""}
+      ${c.weaponPrompt ? promptBox(c.weapon2Prompt ? "武器1" : "武器", c.weaponPrompt, "weapon", c.weaponPromptNote) : ""}
+      ${c.weapon2Prompt ? promptBox("武器2", c.weapon2Prompt, "weapon2") : ""}
+      ${c.weapon3Prompt ? promptBox("武器3", c.weapon3Prompt, "weapon3") : ""}
       ${c.negative ? promptBox("ネガティブ", c.negative, "negative") : ""}
-      ${(c.characterPrompt || c.outfitPrompt || c.weaponPrompt) ? `<button class="btn primary copy-all" data-copy="all">${c.weaponPrompt ? "キャラ＋服＋武器をまとめてコピー" : "キャラ＋服をまとめてコピー"}</button>` : ""}
+      ${(c.characterPrompt || c.outfitPrompt || c.weaponPrompt) ? `<button class="btn primary copy-all" data-copy="all">${c.weapon2Prompt ? "キャラ＋服＋武器1をまとめてコピー" : c.weaponPrompt ? "キャラ＋服＋武器をまとめてコピー" : "キャラ＋服をまとめてコピー"}</button>` : ""}
     </div>
 
     ${others.length ? `<div class="d-sec">
@@ -707,13 +718,18 @@ function openDetail(id){
       const text = kind === "character" ? c.characterPrompt
         : kind === "outfit" ? c.outfitPrompt
         : kind === "weapon" ? c.weaponPrompt
+        : kind === "weapon2" ? c.weapon2Prompt
+        : kind === "weapon3" ? c.weapon3Prompt
         : kind === "negative" ? c.negative
         : [c.characterPrompt, c.outfitPrompt, c.weaponPrompt].filter(Boolean)
             .join([c.characterPrompt, c.outfitPrompt, c.weaponPrompt].filter(Boolean).join("").includes("\n") ? "\n\n" : ", ");
       const msg = kind === "character" ? "キャラのプロンプトをコピーしました"
         : kind === "outfit" ? "服のプロンプトをコピーしました"
-        : kind === "weapon" ? "武器のプロンプトをコピーしました"
+        : kind === "weapon" ? (c.weapon2Prompt ? "武器1のプロンプトをコピーしました" : "武器のプロンプトをコピーしました")
+        : kind === "weapon2" ? "武器2のプロンプトをコピーしました"
+        : kind === "weapon3" ? "武器3のプロンプトをコピーしました"
         : kind === "negative" ? "ネガティブプロンプトをコピーしました"
+        : c.weapon2Prompt ? "キャラと服と武器1のプロンプトをコピーしました"
         : c.weaponPrompt ? "キャラと服と武器のプロンプトをコピーしました"
         : "キャラと服のプロンプトをコピーしました";
       copyText(text, msg);

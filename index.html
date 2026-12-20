@@ -370,7 +370,7 @@
    武器があるキャラは weaponPrompt（武器）も書くと、武器欄が追加されます。
    武器が複数あるキャラは weapon2Prompt・weapon3Prompt も書くと
    「武器1」「武器2」「武器3」になります
-   （まとめてコピーはキャラ＋服＋武器1で、武器2・武器3は含まれません）。
+   （まとめてコピーはキャラ＋服のみで、武器は含まれません）。
    武器の見出しの横に注記を付けたいときは weaponPromptNote に書きます（コピーには含まれません）。
    story は空行で段落を分けられます。
    空欄（""）の項目は表示されません。negative も空欄なら表示されません。
@@ -697,7 +697,7 @@ function openDetail(id){
       ${c.weapon2Prompt ? promptBox("武器2", c.weapon2Prompt, "weapon2") : ""}
       ${c.weapon3Prompt ? promptBox("武器3", c.weapon3Prompt, "weapon3") : ""}
       ${c.negative ? promptBox("ネガティブ", c.negative, "negative") : ""}
-      ${(c.characterPrompt || c.outfitPrompt || c.weaponPrompt) ? `<button class="btn primary copy-all" data-copy="all">${c.weapon2Prompt ? "キャラ＋服＋武器1をまとめてコピー" : c.weaponPrompt ? "キャラ＋服＋武器をまとめてコピー" : "キャラ＋服をまとめてコピー"}</button>` : ""}
+      ${(c.characterPrompt || c.outfitPrompt || c.weaponPrompt) ? `<button class="btn primary copy-all" data-copy="all">キャラ＋服をまとめてコピー</button>` : ""}
     </div>
 
     ${others.length ? `<div class="d-sec">
@@ -721,16 +721,14 @@ function openDetail(id){
         : kind === "weapon2" ? c.weapon2Prompt
         : kind === "weapon3" ? c.weapon3Prompt
         : kind === "negative" ? c.negative
-        : [c.characterPrompt, c.outfitPrompt, c.weaponPrompt].filter(Boolean)
-            .join([c.characterPrompt, c.outfitPrompt, c.weaponPrompt].filter(Boolean).join("").includes("\n") ? "\n\n" : ", ");
+        : [c.characterPrompt, c.outfitPrompt].filter(Boolean)
+            .join([c.characterPrompt, c.outfitPrompt].filter(Boolean).join("").includes("\n") ? "\n\n" : ", ");
       const msg = kind === "character" ? "キャラのプロンプトをコピーしました"
         : kind === "outfit" ? "服のプロンプトをコピーしました"
         : kind === "weapon" ? (c.weapon2Prompt ? "武器1のプロンプトをコピーしました" : "武器のプロンプトをコピーしました")
         : kind === "weapon2" ? "武器2のプロンプトをコピーしました"
         : kind === "weapon3" ? "武器3のプロンプトをコピーしました"
         : kind === "negative" ? "ネガティブプロンプトをコピーしました"
-        : c.weapon2Prompt ? "キャラと服と武器1のプロンプトをコピーしました"
-        : c.weaponPrompt ? "キャラと服と武器のプロンプトをコピーしました"
         : "キャラと服のプロンプトをコピーしました";
       copyText(text, msg);
     }));

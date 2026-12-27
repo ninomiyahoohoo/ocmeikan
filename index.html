@@ -190,6 +190,8 @@
   .story{margin:0;color:var(--gray-700);font-size:1.02rem}
   .story + .story{margin-top:.8rem}
   .story strong{color:var(--ink)}
+  .story-link a{color:#8b4513;font-weight:700;text-decoration:underline;text-underline-offset:.18em}
+  .story-link a:hover{color:#6f3510}
   .palette{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem}
   .swatch{display:flex;align-items:center;gap:.55rem;border:1px solid var(--line);background:#fff;
     padding:.35rem .95rem .35rem .4rem;
@@ -375,6 +377,8 @@
    （まとめてコピーはキャラ＋服のみで、武器は含まれません）。
    武器の見出しの横に注記を付けたいときは weaponPromptNote に書きます（コピーには含まれません）。
    story は空行で段落を分けられます。
+   キャラクター設定の下に茶色のリンクを付けたいときは
+   storyLink: { label: "リンクの文字", url: "https://…" } と書きます。
    空欄（""）の項目は表示されません。negative も空欄なら表示されません。
    一覧の行には「名鑑No.／名前／読み／分類」が自動で表示されます。
    ============================================================ */
@@ -506,7 +510,10 @@ full body, standing,`,
     colors: [],
     profile: { "年齢": "", "種族": "うさぎ獣人", "一人称": "うち", "好き": "うちのこと好きなひと♡", "苦手": "うちのこと嫌いなひと", "彼氏": "ヒッチくん♡" },
     personality: "",
-    story: "明るくハイテンションでノリが良い。華やかで自由奔放、ギャル気質な一面も。",
+    story: `明るくハイテンションでノリが良い。華やかで自由奔放、ギャル気質な一面も。
+
+彼氏のヒッチくんにゾッコン♡`,
+    storyLink: { label: "ヒッチくん(ベグちゃんのOC)はこちら", url: "https://x.com/begxxg?s=11" },
     characterPrompt: `girl, beautiful adult woman, gorgeous feminine character,
 
 Rabbit features: long upright rabbit ears, two tall rabbit ears growing from the sides of the head at natural human ear positions, ears emerging from both sides of the head, extending upward, long slender rabbit ears, white fur, black inner ear details,
@@ -686,10 +693,11 @@ function openDetail(id){
         `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     </div>
 
-    ${(c.personality || c.story || colors.length) ? `<div class="d-sec">
+    ${(c.personality || c.story || c.storyLink || colors.length) ? `<div class="d-sec">
       <div class="d-head"><h4>キャラクター設定</h4></div>
       ${c.personality ? `<p class="story"><strong>性格：</strong>${esc(c.personality)}</p>` : ""}
       ${c.story ? c.story.split(/\n\s*\n/).map(p => `<p class="story">${esc(p.trim())}</p>`).join("") : ""}
+      ${c.storyLink ? `<p class="story story-link"><a href="${esc(c.storyLink.url)}" target="_blank" rel="noopener noreferrer">${esc(c.storyLink.label)}</a></p>` : ""}
       ${colors.length ? `<div class="palette">${colors.map(col =>
         `<button class="swatch" data-copy-text="${esc(col)}"><i style="background:${esc(col)}"></i>${esc(col)}</button>`).join("")}</div>` : ""}
     </div>` : ""}
